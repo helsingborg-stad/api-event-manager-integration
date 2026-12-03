@@ -38,7 +38,7 @@
                 'id' => '',
             ),
             'message' => '',
-            'default_value' => 1,
+            'default_value' => 0,
             'allow_in_bindings' => 0,
             'ui_on_text' => __('Enabled', 'event-integration'),
             'ui_off_text' => __('Disabled', 'event-integration'),
