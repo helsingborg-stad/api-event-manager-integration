@@ -12,6 +12,7 @@ use WpService\Implementations\FakeWpService;
 class DecorateEventPostObjectWithStartDateTest extends TestCase
 {
     private const START_DATE = 1_798_106_400;
+    private const POST_ARCHIVE_DATE = 1_764_547_200;
 
     #[TestDox('replaces the published time of an event post with its occasion start date on archives')]
     public function testUsesOccasionStartDateAsPublishedTimeOnArchives(): void
@@ -60,6 +61,38 @@ class DecorateEventPostObjectWithStartDateTest extends TestCase
         $this->assertSame($post, $decorator->decorate($post));
     }
 
+    /**
+     * @testdox uses the occasion start date as archive date on archives that show the publish date
+     */
+    public function testUsesOccasionStartDateAsArchiveDateOnArchivesShowingPublishDate(): void
+    {
+        $wpService = new FakeWpService([
+            'isArchive'   => true,
+            'getThemeMod' => fn(string $name, mixed $defaultValue = false): mixed => $defaultValue,
+        ]);
+        $decorator = $this->createDecorator($wpService, self::START_DATE);
+
+        $decorated = $decorator->decorate($this->createPostOfType('event'));
+
+        $this->assertSame(self::START_DATE, $decorated->getArchiveDateTimestamp());
+    }
+
+    /**
+     * @testdox keeps the archive date of the event post on archives that show the modified date
+     */
+    public function testKeepsArchiveDateOnArchivesShowingModifiedDate(): void
+    {
+        $wpService = new FakeWpService([
+            'isArchive'   => true,
+            'getThemeMod' => fn(string $name, mixed $defaultValue = false): mixed => $name === 'archive_event_date_field' ? 'post_modified' : $defaultValue,
+        ]);
+        $decorator = $this->createDecorator($wpService, self::START_DATE);
+
+        $decorated = $decorator->decorate($this->createPostOfType('event'));
+
+        $this->assertSame(self::POST_ARCHIVE_DATE, $decorated->getArchiveDateTimestamp());
+    }
+
     private function createDecorator(FakeWpService $wpService, ?int $startDate): DecorateEventPostObjectWithStartDate
     {
         $startDateResolver = $this->createStub(OccasionStartDateResolverInterface::class);
@@ -73,6 +106,7 @@ class DecorateEventPostObjectWithStartDateTest extends TestCase
         $post = $this->createStub(PostObjectInterface::class);
         $post->method('getPostType')->willReturn($postType);
         $post->method('getId')->willReturn(42);
+        $post->method('getArchiveDateTimestamp')->willReturn(self::POST_ARCHIVE_DATE);
 
         return $post;
     }

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace EventManagerIntegration\PostObject;
 
 use EventManagerIntegration\EventPostObject;
+use Municipio\PostObject\Date\ArchiveDateSourceResolver;
 use Municipio\PostObject\PostObjectInterface;
+use WpService\Contracts\GetThemeMod;
 use WpService\Contracts\IsArchive;
 
 /**
- * Shows the occasion start date instead of the publish date for event posts in archives.
+ * Shows the occasion start date instead of the publish date for event posts in archives,
+ * also as archive date when the archive shows the publish date.
  */
 class DecorateEventPostObjectWithStartDate
 {
@@ -17,7 +20,7 @@ class DecorateEventPostObjectWithStartDate
      * Constructor.
      */
     public function __construct(
-        private IsArchive $wpService,
+        private IsArchive&GetThemeMod $wpService,
         private OccasionStartDateResolverInterface $startDateResolver,
         private string $eventPostType,
     ) {
@@ -34,6 +37,10 @@ class DecorateEventPostObjectWithStartDate
 
         $startDate = $this->startDateResolver->resolve($post);
 
-        return $startDate === null ? $post : EventPostObject::create($post, $startDate);
+        if ($startDate === null) {
+            return $post;
+        }
+
+        return EventPostObject::create($post, $startDate, new ArchiveDateSourceResolver($post, $this->wpService));
     }
 }
