@@ -2,8 +2,10 @@
 
 namespace EventManagerIntegration;
 
+use EventManagerIntegration\PostObject\DecorateEventPostObjectWithStartDate;
+use EventManagerIntegration\PostObject\OccasionStartDateFromPermalink;
 use Municipio\PostObject\Decorators\AbstractPostObjectDecorator;
-use Municipio\PostObject\PostObjectInterface;
+use WpService\Implementations\NativeWpService;
 
 class EventArchive
 {
@@ -29,7 +31,12 @@ class EventArchive
         add_filter('Municipio/Archive/showFilter', [$this, 'showFilter'], 999);
         add_filter('Municipio/Archive/getTaxonomyFilters/taxonomies', [$this, 'taxonomyFilters'], 999, 2);
 
-        add_filter('Municipio/DecoratePostObject', [$this, 'decoratePostObjectDate'], 10, 1);
+        $postObjectDecorator = new DecorateEventPostObjectWithStartDate(
+            new NativeWpService(),
+            new OccasionStartDateFromPermalink(),
+            $this->eventPostType
+        );
+        add_filter('Municipio/DecoratePostObject', [$postObjectDecorator, 'decorate'], 10, 1);
     }
 
     private function occasionsTableExist() {
@@ -58,16 +65,6 @@ class EventArchive
             $taxonomies[] = $taxonomy;
         }
         return $taxonomies;
-    }
-
-    public function decoratePostObjectDate(PostObjectInterface $post): PostObjectInterface
-    {
-        if (!is_archive() || $post->getPostType() !== $this->eventPostType || !isset($post->startDate)) {
-            return $post;
-        }
-
-        $startDateTimestamp = strtotime($post->startDate);
-        return EventPostObject::create($post, $startDateTimestamp);        
     }
 
     /**
