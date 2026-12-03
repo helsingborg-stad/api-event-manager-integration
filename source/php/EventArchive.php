@@ -161,7 +161,7 @@ class EventArchive
      */
     public function eventFilterWhere($where, \WP_Query $query)
     {
-        if (!$this->isEventQuery($query) || $query->query['date_query'] === null) {
+        if (!$this->isEventQuery($query) || !isset($query->query['date_query'])) {
             return $where;
         }
 
