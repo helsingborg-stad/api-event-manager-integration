@@ -4,7 +4,7 @@
  * Plugin Name:       Event Manager Integration
  * Plugin URI:        https://github.com/helsingborg-stad/api-event-manager-integration
  * Description:       Integrate and display events from Event Manager API.
- * Version: 3.1.20
+ * Version: 3.1.22
  * Requires PHP:      8.2
  * Author:            Jonatan Hanson, Sebastian Thulin
  * Author URI:        http://www.helsingborg.se
