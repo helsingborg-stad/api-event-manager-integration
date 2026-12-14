@@ -4,6 +4,19 @@ import CategoriesFilter from './CategoriesFilter';
 import DateFilter from './DateFilter';
 import SearchBar from './SearchBar';
 
+/**
+ * Only allow http(s) and relative URLs as link targets, to prevent
+ * javascript: or data: URLs from the DOM being rendered as links.
+ */
+const getSafeUrl = (url) => {
+  try {
+    const parsed = new URL(url, window.location.href);
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '#';
+  } catch (e) {
+    return '#';
+  }
+};
+
 const FilterContainer = ({
   ageRange,
   ageRangeFilter,
@@ -114,7 +127,7 @@ const FilterContainer = ({
           <div className="o-grid-fit">
             <a
               className="c-button c-button__filled c-button__filled--default c-button--md ripple ripple--before"
-              href={resetButtonUrl}>
+              href={getSafeUrl(resetButtonUrl)}>
               <span className="c-button__label">
                 <span className="c-button__label-text">
                   {translation.resetFilters}
