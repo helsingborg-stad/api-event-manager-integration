@@ -3,8 +3,6 @@ require('dotenv').config();
 const path = require('path');
 
 const { WebpackManifestPlugin } = require('webpack-manifest-plugin');
-const WebpackNotifierPlugin = require('webpack-notifier');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const BrowserSyncPlugin = require('browser-sync-webpack-plugin');
 
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
@@ -37,6 +35,7 @@ module.exports = {
     filename: ifProduction('[name].[contenthash].js', '[name].js'),
     path: path.resolve(__dirname, 'dist'),
     publicPath: '',
+    clean: true,
   },
   /**
    * Define external dependencies here
@@ -86,7 +85,6 @@ module.exports = {
             loader: 'sass-loader',
             options: {}
           },
-          'import-glob-loader'
         ],
       },
 
@@ -178,11 +176,6 @@ module.exports = {
     new RemoveEmptyScripts(),
 
     /**
-     * Clean dist folder
-     */
-    new CleanWebpackPlugin(),
-
-    /**
      * Output CSS files
      */
     new MiniCssExtractPlugin({
@@ -220,11 +213,6 @@ module.exports = {
         return file;
       },
     }),
-
-    /**
-     * Enable build OS notifications (when using watch command)
-     */
-    new WebpackNotifierPlugin({ alwaysNotify: true, skipFirstNotification: true }),
 
       /**
        * Minimize CSS assets
