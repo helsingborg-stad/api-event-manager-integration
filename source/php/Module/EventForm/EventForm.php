@@ -2,11 +2,12 @@
 
 namespace EventManagerIntegration\Module;
 
+use EventManagerIntegration\Module\EventForm\Fields;
+
 class EventForm extends \Modularity\Module
 {
     public $slug = 'event-submit';
     public $supports = array();
-    public $isBlockCompatible = false;
 
     private $validator;
     private $schemaPath = EVENTMANAGERINTEGRATION_PATH . 'source/php/Module/EventForm/assets/schemas/%s.json';
@@ -23,8 +24,9 @@ class EventForm extends \Modularity\Module
     {
         $data = [];
 
-        $data['fields'] = \EventManagerIntegration\Module\EventForm\Fields::get($this->ID);
-        $data['userGroups'] = get_field('user_groups', $this->ID);
+        $fields = $this->getFields();
+        $data['fields'] = Fields::fromFields($fields);
+        $data['userGroups'] = $fields['user_groups'] ?? [];
 
         $this->validateFields($data['fields']);
 
