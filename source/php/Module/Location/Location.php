@@ -6,7 +6,6 @@ class Location extends \Modularity\Module
 {
     public $slug = 'location';
     public $supports = array();
-    public $isBlockCompatible = false;
 
     public function init()
     {
@@ -20,10 +19,10 @@ class Location extends \Modularity\Module
 
     public function data() : array
     {
-        $fields = json_decode(json_encode(get_fields($this->ID)));
-        $data['location'] = get_field('mod_location_data', $this->ID);
+        $fields = $this->getFields();
+        $data['location'] = $fields['mod_location_data'] ?? null;
 
-        $location_fields = (isset($fields->mod_location_fields) && is_array($fields->mod_location_fields)) ? $fields->mod_location_fields : array();
+        $location_fields = is_array($fields['mod_location_fields'] ?? null) ? $fields['mod_location_fields'] : [];
         $data['address'] = (in_array('address', $location_fields)) ? true : false;
         $data['open_hours'] = (in_array('open_hours', $location_fields)) ? true : false;
         $data['organizers'] = (in_array('organizers', $location_fields)) ? true : false;

@@ -16,7 +16,7 @@
     'placeholder' => !empty($field['placeholder']) ? $field['placeholder'] : false,
     'options' => !empty($field['options']) ? $field['options'] : [],
     'name' => $field['name'],
-    'selectAttributeList' => ['data-source' => json_encode($field['dataSource'])],
+    'selectAttributeList' => isset($field['dataSource']) ? ['data-source' => json_encode($field['dataSource'])] : [],
     'multiple' => !empty($field['multiple']) ? true : false,
 ])
 @endselect

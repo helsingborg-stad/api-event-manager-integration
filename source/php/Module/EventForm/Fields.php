@@ -11,7 +11,11 @@ class Fields
      */
     public static function get(?int $id = 0)
     {
-        $data = get_fields($id);
+        return self::fromFields(get_fields($id) ?: []);
+    }
+
+    public static function fromFields(array $data): array
+    {
         $fields = [
             [
                 'name' => 'section-1',
